@@ -19,10 +19,16 @@ def test_near_duplicates_need_a_similarity_threshold(resources):
 def test_duplicate_range_includes_decorators(resources):
     modules = load_modules([resources / "decorated_duplicates.py"], [])
     (group,) = find_duplicates(modules, min_lines=3)
-    assert (group.functions[0].line, group.functions[0].end_line) == (1, 6)
+    assert [(f.line, f.end_line) for f in group.functions] == [(1, 6), (9, 14)]
 
 
 def test_protocol_stubs_are_not_duplicates(resources):
     modules = load_modules([resources / "protocol_stubs.py"], [])
     (group,) = find_duplicates(modules, min_lines=1)
     assert [f.qualname for f in group.functions] == ["C.f", "C.g"]
+
+
+def test_differently_decorated_functions_are_not_duplicates(resources):
+    modules = load_modules([resources / "different_decorators.py"], [])
+    assert find_duplicates(modules, min_lines=3) == []
+    assert find_duplicates(modules, min_lines=3, similarity=0.5) == []

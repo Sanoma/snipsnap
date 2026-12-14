@@ -77,6 +77,8 @@ Command line flags combine with the config: `--include`, `--exclude`, `--ignore`
 | `--with-source` | embed each finding's source text in the JSON |
 | `--strict` | exit 1 if anything is found (for CI) |
 
+Duplicate detection compares decorators too, since a decorator can change what a function does: functions with mismatching decorators are never duplicates.
+
 View a saved report in the terminal (colored when stdout is a TTY; `-` reads stdin):
 
 ```sh

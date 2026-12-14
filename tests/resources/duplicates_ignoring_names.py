@@ -7,7 +7,6 @@ def total(items: list[int]) -> int:
 
 
 class K:
-    @staticmethod
     def add_all(values):
         result = 0
         for v in values:
