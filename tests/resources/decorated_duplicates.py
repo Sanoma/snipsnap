@@ -1,4 +1,4 @@
-@cache
+@traced
 def a(xs):
     out = []
     for x in xs:
@@ -6,6 +6,7 @@ def a(xs):
     return out
 
 
+@traced
 def b(xs):
     out = []
     for x in xs:

@@ -24,6 +24,7 @@ class _Candidate:
     ref: FunctionRef
     key: str
     shape: list[str]
+    decorators: str
 
 
 def _is_protocol(cls: ast.ClassDef) -> bool:
@@ -53,6 +54,10 @@ def _iter_functions(tree: ast.AST, prefix: str = "") -> Iterator[tuple[str, Func
             yield from _iter_functions(node, prefix)
 
 
+def extract_decorators(nodes: list[ast.expr]) -> str:
+    return "|".join(ast.dump(n, annotate_fields=False, include_attributes=False) for n in nodes)
+
+
 def _strip_docstring(node: FuncNode) -> None:
     if docstring_node(node) is not None:
         node.body = node.body[1:] or [ast.Pass()]
@@ -62,7 +67,6 @@ def _normalize(func: FuncNode) -> FuncNode:
     node = copy.deepcopy(func)
     _strip_docstring(node)
     node.name = "_"
-    node.decorator_list = []
     node.returns = None
     node.type_comment = None
     args = node.args
@@ -121,6 +125,7 @@ def _candidates(modules: list[Module], min_lines: int) -> list[_Candidate]:
                     ),
                     key=ast.dump(normalized, annotate_fields=False, include_attributes=False),
                     shape=[type(n).__name__ for n in ast.walk(normalized)],
+                    decorators=extract_decorators(func.decorator_list),
                 )
             )
     return result
@@ -142,6 +147,9 @@ def _find_similar(candidates: list[_Candidate], threshold: float) -> list[tuple[
     for pos, i in enumerate(order):
         a = candidates[i].shape
         for j in order[pos + 1 :]:
+            # Non-matching decorators indicates non-duplicate functions.
+            if candidates[i].decorators != candidates[j].decorators:
+                continue
             b = candidates[j].shape
             if len(a) / len(b) < threshold:
                 break  # sorted by length: later ones are only longer
